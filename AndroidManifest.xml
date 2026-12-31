@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.tencent.wecarflow"
+    android:versionCode="22101799"
+    android:versionName="2.7.9-carplay-bridge">
+
+    <uses-sdk
+        android:minSdkVersion="21"
+        android:targetSdkVersion="22" />
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:allowBackup="false"
+        android:label="CarPlay 音乐桥接">
+
+        <!-- 必须保留 MAIN+LAUNCHER，因为原厂 FlowPlayControl.isAqtInstalled() 会检测 getLaunchIntentForPackage() -->
+        <activity
+            android:name=".LauncherActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 原厂桌面 / ThirdPartyService 绑定的核心 Messenger 通信服务 -->
+        <service
+            android:name=".launcherwidget.UpdateWidgetService"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.tencent.wecarflow.service_init" />
+            </intent-filter>
+        </service>
+
+        <!-- 原厂 launchPlayService() 触发的后台保活拉起入口 -->
+        <service
+            android:name=".LastModeService"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.tencent.wecarflow.action.LAST_MODE" />
+            </intent-filter>
+        </service>
+
+        <!-- 接收 OpenCamryPlay 广播的实时媒体状态，以及开机自启 -->
+        <receiver
+            android:name=".MediaStateReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.opencamry.carplay.ACTION_MEDIA_STATE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
