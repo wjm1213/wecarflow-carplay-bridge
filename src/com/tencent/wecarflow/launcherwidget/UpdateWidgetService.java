@@ -161,6 +161,7 @@ public class UpdateWidgetService extends Service {
             boolean prevConnected = connected;
             boolean prevPlaying = playing;
             String prevDisplay = buildDisplayTitle();
+            String prevImageUrl = imageUrl;
 
             connected = intent.getBooleanExtra("connected", connected);
             playing = intent.getBooleanExtra("playing", playing);
@@ -185,7 +186,9 @@ public class UpdateWidgetService extends Service {
 
             String curDisplay = buildDisplayTitle();
             Bundle mediaBundle = buildMediaBundle();
-            if (!curDisplay.equals(prevDisplay) || intent.getBooleanExtra("force_push", false)) {
+            if (!curDisplay.equals(prevDisplay)
+                    || !imageUrl.equals(prevImageUrl)
+                    || intent.getBooleanExtra("force_push", false)) {
                 broadcastToClients(FEEDBACK_MEDIA_CHANGE, mediaBundle);
             }
             if (playing != prevPlaying || connected != prevConnected || intent.getBooleanExtra("force_push", false)) {
